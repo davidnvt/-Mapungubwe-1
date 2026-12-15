@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>IELTS Reading: Mapungubwe</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html, body { height: 100%; }
+    body {
+        font-family: Arial, Helvetica, sans-serif;
+        background: #ffffff;
+        color: #000000;
+        font-size: 15px;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-track { background: #f1f1f1; }
+    ::-webkit-scrollbar-thumb { background: #c1c1c1; }
+    ::-webkit-scrollbar-thumb:hover { background: #a8a8a8; }
+
+    /* ---------- TOP BAR (giống thanh tiêu đề bài thi IELTS trên máy) ---------- */
+    .topbar {
+        flex: 0 0 auto;
+        height: 52px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 20px;
+        background: #ffffff;
+        border-bottom: 1px solid #d0d0d0;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 18px; }
+    .logo {
+        font-weight: 700;
+        font-size: 22px;
+        letter-spacing: 1px;
+        color: #d4002a;
+    }
+    .candidate { font-size: 14px; color: #333; }
+    .candidate a { color: #0b57d0; font-weight: 700; text-decoration: none; }
+    .candidate a:hover { text-decoration: underline; }
+
+    .topbar-right { display: flex; align-items: center; gap: 16px; font-size: 14px; }
+    .score { font-weight: 700; border: 1px solid #000; padding: 3px 10px; }
+    .btn-reset {
+        font-family: inherit; font-size: 13px;
+        background: #fff; border: 1px solid #767676; padding: 4px 12px; cursor: pointer;
+    }
+    .btn-reset:hover { background: #f0f0f0; }
+
+    /* ---------- PART BAR ---------- */
+    .part-bar {
+        flex: 0 0 auto;
+        background: #f1f2ec;
+        border-bottom: 1px solid #d0d0d0;
+        padding: 10px 20px;
+        font-size: 14px;
+        line-height: 1.5;
+    }
+    .part-bar strong { font-size: 15px; }
+
+    /* ---------- MAIN SPLIT ---------- */
+    .dashboard {
+        flex: 1 1 auto;
+        display: flex;
+        min-height: 0;
+    }
+    .reading-panel {
+        width: 50%;
+        overflow-y: auto;
+        padding: 24px 32px 40px;
+        background: #ffffff;
+    }
+    .divider {
+        flex: 0 0 8px;
+        background: #e5e5e5;
+        border-left: 1px solid #d0d0d0;
+        border-right: 1px solid #d0d0d0;
+    }
+    .quiz-panel {
+        width: 50%;
+        overflow-y: auto;
+        padding: 24px 32px 40px;
+        background: #ffffff;
+    }
+
+    .reading-panel h1 {
+        font-size: 20px;
+        font-weight: 700;
+        text-align: center;
+        margin-bottom: 20px;
+    }
+    .reading-panel p {
+        font-size: 15px;
+        line-height: 1.7;
+        margin-bottom: 16px;
+        text-align: left;
+    }
+
+    /* ---------- QUESTIONS ---------- */
+    .q-block { margin-bottom: 36px; }
+    .q-block h2 { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+    .q-instr { font-size: 15px; line-height: 1.6; margin-bottom: 14px; }
+    .q-instr p { margin-bottom: 4px; }
+    .tfng-key { margin: 10px 0 0; border-collapse: collapse; }
+    .tfng-key td { padding: 2px 14px 2px 0; vertical-align: top; }
+
+    .notes-box {
+        border: 1px solid #000;
+        padding: 18px 22px;
+        line-height: 2.3;
+        font-size: 15px;
+    }
+    .notes-box h3 { font-size: 16px; font-weight: 700; text-align: center; margin-bottom: 6px; }
+    .notes-box h4 { font-size: 15px; font-weight: 700; margin-top: 8px; }
+    .notes-box ul { list-style: none; padding-left: 4px; }
+    .notes-box li { display: block; padding-left: 16px; text-indent: -16px; }
+    .notes-box li::before { content: "•"; display: inline-block; width: 16px; text-indent: 0; }
+
+    .gap {
+        display: inline-block;
+        width: 96px;
+        height: 26px;
+        padding: 0 4px;
+        margin: 0 3px;
+        border: 1px solid #767676;
+        border-radius: 0;
+        font-family: inherit;
+        font-size: 14px;
+        text-align: center;
+        vertical-align: middle;
+        text-indent: 0;
+        background: #fff;
+        color: #000;
+    }
+    .gap::placeholder { color: #000; font-weight: 700; }
+    .gap:focus { outline: 2px solid #0b57d0; outline-offset: 0; border-color: #0b57d0; }
+    .gap:disabled { color: #000; background: #fff; }
+    .gap.correct { border: 2px solid #1e8e3e; background: #e9f6ec; }
+    .gap.wrong { border: 2px solid #d4002a; background: #fdecee; }
+
+    .tf-item { margin-bottom: 20px; }
+    .tf-item.active { background: #fbfbf6; }
+    .tf-stmt { font-size: 15px; line-height: 1.6; margin-bottom: 6px; }
+    .tf-stmt b { margin-right: 6px; }
+    .tf-options { display: flex; flex-direction: column; gap: 2px; padding-left: 22px; }
+    .tf-options label {
+        display: flex; align-items: center; gap: 8px;
+        font-size: 15px; cursor: pointer; padding: 3px 6px; width: fit-content;
+    }
+    .tf-options label:hover { background: #f1f2ec; }
+    .tf-options input { width: 16px; height: 16px; accent-color: #000; }
+    .tf-options label.is-correct { background: #e9f6ec; font-weight: 700; }
+    .tf-options label.is-wrong { background: #fdecee; text-decoration: line-through; }
+
+    /* ---------- GIẢI THÍCH TIẾNG VIỆT ---------- */
+    .exp {
+        display: none;
+        margin-top: 10px;
+        border: 1px solid #d0d0d0;
+        border-left: 4px solid #767676;
+        background: #fafafa;
+        padding: 10px 14px;
+        font-size: 14px;
+        line-height: 1.6;
+    }
+    .exp.show { display: block; }
+    .exp.ok { border-left-color: #1e8e3e; }
+    .exp.bad { border-left-color: #d4002a; }
+    .exp .verdict { font-weight: 700; margin-bottom: 6px; }
+    .exp.ok .verdict { color: #1e8e3e; }
+    .exp.bad .verdict { color: #d4002a; }
+    .exp p { margin-bottom: 4px; }
+    .exp .quote {
+        font-style: italic;
+        background: #fff;
+        border: 1px dashed #c8c8c8;
+        padding: 6px 10px;
+        margin: 6px 0;
+    }
+    .exp .tip { color: #6b4e00; background: #fff8e1; padding: 4px 8px; margin-top: 6px; }
+    .notes-exp-title { font-weight: 700; font-size: 16px; margin: 20px 0 6px; display: none; }
+    .notes-exp-title.show { display: block; }
+
+    .summary {
+        display: none;
+        border: 2px solid #000;
+        padding: 12px 16px;
+        margin-bottom: 24px;
+        font-size: 15px;
+        line-height: 1.6;
+    }
+    .summary.show { display: block; }
+
+    /* ---------- BOTTOM NAV ---------- */
+    .navbar {
+        flex: 0 0 auto;
+        height: 56px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 0 20px;
+        border-top: 1px solid #d0d0d0;
+        background: #ffffff;
+    }
+    .nav-part { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .nav-part > span { font-weight: 700; margin-right: 8px; font-size: 14px; }
+    .nav-num {
+        width: 28px; height: 28px;
+        font-family: inherit; font-size: 13px;
+        border: 1px solid #767676; background: #fff; cursor: pointer;
+    }
+    .nav-num:hover { border-color: #000; }
+    .nav-num.answered { background: #e5e5e5; border-color: #333; font-weight: 700; }
+    .nav-num.correct { background: #1e8e3e; border-color: #1e8e3e; color: #fff; }
+    .nav-num.wrong { background: #d4002a; border-color: #d4002a; color: #fff; }
+
+    .btn-submit {
+        font-family: inherit; font-size: 14px; font-weight: 700;
+        background: #000; color: #fff; border: 1px solid #000;
+        padding: 8px 18px; cursor: pointer; white-space: nowrap;
+    }
+    .btn-submit:hover { background: #333; }
+    .btn-submit:disabled { background: #a0a0a0; border-color: #a0a0a0; cursor: not-allowed; }
+
+    /* ---------- HIGHLIGHT & NOTES ---------- */
+    mark.hl { background: #ffeb3b; color: inherit; cursor: pointer; padding: 0; }
+    mark.hl.has-note { background: #cfe3ff; border-bottom: 2px solid #0b57d0; }
+    mark.hl.note-end::after { content: "📝"; font-size: 11px; margin-left: 2px; }
+    .hl-menu, .note-pop {
+        position: fixed; display: none; z-index: 1000;
+        background: #fff; border: 1px solid #767676;
+        box-shadow: 0 3px 10px rgba(0,0,0,.2);
+        font-family: Arial, Helvetica, sans-serif;
+    }
+    .hl-menu button {
+        display: block; width: 100%; min-width: 120px; text-align: left;
+        padding: 8px 16px; border: none; background: #fff;
+        font: 14px Arial, Helvetica, sans-serif; cursor: pointer;
+    }
+    .hl-menu button:hover { background: #e8eef9; }
+    .hl-menu button + button { border-top: 1px solid #eee; }
+    .note-pop { padding: 10px; width: 270px; }
+    .note-pop .np-title { font-weight: 700; font-size: 13px; margin-bottom: 6px; }
+    .note-pop .np-quote { font-size: 12px; color: #555; font-style: italic; margin-bottom: 6px; max-height: 40px; overflow: hidden; }
+    .note-pop textarea {
+        width: 100%; height: 90px; resize: vertical; padding: 6px;
+        font: 14px Arial, Helvetica, sans-serif; border: 1px solid #767676;
+    }
+    .note-pop .np-actions { display: flex; gap: 6px; justify-content: flex-end; margin-top: 8px; }
+    .note-pop .np-actions button { font: 13px Arial; padding: 4px 12px; border: 1px solid #767676; background: #fff; cursor: pointer; }
+    .note-pop .np-actions .np-save { background: #000; color: #fff; border-color: #000; }
+    .part-bar { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
+    .hl-hint { font-size: 12px; color: #666; }
+
+    @media (max-width: 900px) {
+        body { overflow: auto; height: auto; display: block; }
+        .dashboard { flex-direction: column; }
+        .reading-panel, .quiz-panel { width: 100%; padding: 20px; overflow: visible; }
+        .divider { flex: 0 0 8px; border: none; border-top: 1px solid #d0d0d0; border-bottom: 1px solid #d0d0d0; }
+        .topbar { height: auto; flex-wrap: wrap; gap: 8px; padding: 10px 16px; }
+        .navbar { position: sticky; bottom: 0; height: auto; padding: 8px 12px; flex-wrap: wrap; }
+        .candidate { font-size: 13px; }
+    }
+
+    .passage-sub { text-align: center; font-style: italic; font-size: 15px; margin: -12px 0 20px; color: #333; }
+    .reading-panel p .para-letter { font-weight: 700; margin-right: 8px; }
+    .reading-panel p.bullet { padding-left: 22px; text-indent: -14px; }
+    .notes-box p { margin: 6px 0; line-height: 2.3; }
+    .mc-question { font-size: 15px; line-height: 1.6; margin-bottom: 10px; }
+    .opt-list { margin: 6px 0 0 0; padding-left: 0; list-style: none; }
+    .opt-list li { margin-bottom: 4px; }
+    .tf-options label b { margin-right: 2px; }
+    .list-box { border: 1px solid #000; padding: 10px 18px; margin: 6px 0 16px; width: fit-content; max-width: 100%; line-height: 1.7; font-size: 15px; }
+    .list-box h3 { text-align: center; font-size: 15px; margin-bottom: 4px; }
+    .list-box .li { display: flex; gap: 12px; }
+    .list-box .li b { min-width: 30px; }
+    .sel-item { margin-bottom: 12px; }
+    .sel-row { display: flex; align-items: center; gap: 10px; font-size: 15px; line-height: 1.5; }
+    .sel-row > b { min-width: 22px; }
+    .sel-row > span { flex: 0 1 auto; }
+    .sel-row select { font: 14px Arial, Helvetica, sans-serif; height: 28px; min-width: 84px; border: 1px solid #767676; background: #fff; padding: 0 4px; cursor: pointer; }
+    .sel-row select:focus { outline: 2px solid #0b57d0; }
+    .sel-row select.correct { border: 2px solid #1e8e3e; background: #e9f6ec; }
+    .sel-row select.wrong { border: 2px solid #d4002a; background: #fdecee; }
+    .sel-row select:disabled { color: #000; opacity: 1; }
+  .nt{line-height:2.1}
+  .nt .gap{width:130px}
+  .nt .nt-h{font-weight:700;margin:10px 0 2px}
+  .nt ul{padding-left:22px;margin:0}
+  .ntab{border-collapse:collapse;line-height:2.1}
+  .ntab td{vertical-align:top;padding:2px 10px 2px 0}
+  .ntab td:first-child{font-weight:700;white-space:nowrap}
+  .grid-tbl{border-collapse:collapse;width:100%;margin:6px 0 10px;font-size:15px}
+  .grid-tbl th,.grid-tbl td{border:1px solid #bbb;text-align:center;padding:0}
+  .grid-tbl th{background:#f1f2ec;padding:6px 0;width:38px}
+  .grid-tbl th:first-child{width:auto}
+  .grid-tbl td.grid-q{text-align:left;padding:8px 10px;line-height:1.45}
+  .grid-tbl td.grid-q b{margin-right:6px}
+  .grid-tbl label{display:flex;align-items:center;justify-content:center;width:100%;height:100%;min-height:40px;cursor:pointer}
+
+  .grid-tbl input{margin:0;width:16px;height:16px;cursor:pointer}
+  .grid-tbl td:has(label.is-correct){background:#d8f0dd}
+  .grid-tbl td:has(label:hover){background:#f1f2ec}
+  .grid-tbl td:has(label.is-wrong){background:#f8d7db}
+  .multi-opts{flex-direction:column;align-items:flex-start}
+  .multi-opts label{align-items:flex-start}
+  .multi-opts input{margin-top:3px}
+  .multi-opts label span{flex:1;margin-left:6px}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+    <div class="topbar-left">
+        <span class="logo">IELTS</span>
+        <span class="candidate"><a href="https://www.facebook.com/nvtielts/" target="_blank" rel="noopener">Nguyễn Văn Thắng</a></span>
+    </div>
+    <div class="topbar-right">
+        <span class="score" id="scoreDisplay">0 / 13</span>
+        <button class="btn-reset" id="resetQuizBtn">Làm lại</button>
+    </div>
+</header>
+
+<div class="part-bar">
+    <div><strong>Part 2</strong><br>Read the text and answer questions 14–26.</div>
+</div>
+
+<main class="dashboard">
+    <section class="reading-panel">
+<h1>Mapungubwe</h1>
+<p style="font-style:italic;text-align:center">Located in southern Africa just below the Limpopo River, the kingdom of Mapungubwe flourished between the 11th and 13th century CE</p>
+<p><span class="para-letter">A</span>Mapungubwe, which was one of the first states in southern Africa, was formed by Bantu-speaking peoples who were farmers. The area controlled by the rulers of Mapungubwe had at its heart a large sandstone plateau, which was easily defended due to its inaccessibility. As with other kingdoms in the region of southern Africa, cattle herding and other types of farming brought plenty of food and a surplus that could be traded for needed goods. Archaeology has revealed extensive layers of bones and manure, which indicate that from the 9th century CE there were large cattle herds, the traditional source of political power in southern African communities. The archaeological record for the 10th century shows a marked increase in the number of domesticated cattle in the area as well as cotton cultivation and weaving, as indicated by abundant finds of spindle whorls.</p>
+<p><span class="para-letter">B</span>The total population of Mapungubwe at its peak in the mid-13th century was around 5,000 people. The chief or king of Mapungubwe was likely the wealthiest individual in the society, and would have owned more cattle and precious materials than anyone else. The king and his advisers dwelt in a stone enclosure composed of stone walls and housing built on the highest level of the community's territory, a natural sandstone hill which is some 30 metres high and 100 metres in length. Occupation on the hill dates from the 11th century and the entire complex was surrounded by a wooden palisade*, as indicated by postholes made in the rock. The rest of the community lived in mud and thatch housing spread out below the hill, although there is one stone structure here. This settlement, known as Babandyanalo, covers around 5 hectares (12.3 acres) and predates the hilltop structures.</p>
+<p><span class="para-letter">C</span>The kings of Mapungubwe were buried at the top of the hill site in a demarcated area away from the dwellings, while other members of the community were buried at the surrounding valley level. A wooden staircase connected the two levels, the sockets for the steps being clearly visible in the sandstone cliff face. There were some grander residences dotted around the outskirts of Babandyanalo, and these probably belonged to male relatives of the king. There are many other smaller but still impressive sites across the Mapungubwe plateau, which are located anywhere from 15 to 100 kilometres from the major hill site. Containing stone residences and walls, they likely belonged to local chiefs who acted as servants to the king.</p>
+<p><span class="para-letter">D</span>The Mapungubwe plateau has a very high number of carnivore animal remains and ivory splinters, suggesting that the skins of these large animals and ivory elephant tusks were accumulated, probably for trade with coastal areas reached by the Limpopo River. The presence of glass beads, almost certainly from India, indicates there was trade of some sort with other states on the coast who, in turn, traded with merchants travelling from India by sea. Mapungubwe also benefitted from locally-sourced copper and the gold trade as it passed from the kingdom of Great Zimbabwe (12-15th century), situated to the north of Mapungubwe, to the coastal city of Kosala. It is likely that trade links led to a strengthening of political authority in order to control and even monopolise these lucrative interregional connections.</p>
+<p><span class="para-letter">E</span>Archaeological discoveries reveal that pottery was produced on a scale large enough to suggest the presence of professional potters, and is another indicator of the prosperity of Mapungubwe society. Archaeological finds include spherical vessels with short necks, beakers, and bowls, many of which have decorative stamps. There are also ceramic discs, and whistles. In addition, cattle, sheep, and goat figurines, and small figures of highly stylised humans with elongated bodies and short limbs have been found. The figures may have been used in ceremonies as offerings to ancestors, but their precise function is not known. Other discoveries include small jewellery items made from locally sourced copper.</p>
+<p><span class="para-letter">F</span>Beautifully decorated artefacts made of gold have also been found at Mapungubwe. A type of decoration, found nowhere else except Great Zimbabwe, involved the crafting of gold into small rectangular sheets and carving geometrical patterns into it. These sheets were then used to cover wooden objects (which have not survived) using small tacks, also made of gold. One such object that has been discovered may have been a sceptre, while additional evidence of local gold-working is a rhinoceros figurine made from small hammered sheets, and thousands of small gold beads. These objects were all found at the royal burial site and date to c. 1150. They are the first known indicators that gold had an intrinsic value of its own (as opposed to that of a currency) in southern Africa.</p>
+<p><span class="para-letter">G</span>The kingdom of Mapungubwe was already in decline by the late 13th century, probably because overpopulation placed too much stress on local resources, a situation that may have been brought to a crisis point by a series of droughts. Trade routes may also have shifted northwards. Certainly, the areas that now prospered were to the north, such as Great Zimbabwe.</p>
+<p style="font-size:13px">*palisade: typically a row of closely placed, high vertical wooden or iron posts used as a means of defence</p>
+
+    </section>
+
+    <div class="divider"></div>
+
+    <section class="quiz-panel" id="quizPanel">
+        <div class="summary" id="summary"></div>
+        <div id="quiz-container"></div>
+    </section>
+</main>
+
+<footer class="navbar">
+    <div class="nav-part" id="navPart"><span>Part 2</span></div>
+    <button class="btn-submit" id="navSubmitBtn">Nộp bài</button>
+</footer>
+
+<div class="toast" id="toast"></div>
+<div class="hl-menu" id="hlMenu"></div>
+<div class="note-pop" id="notePop">
+    <div class="np-title">Notes</div>
+    <div class="np-quote" id="npQuote"></div>
+    <textarea id="npText" placeholder="Ghi chú của bạn..."></textarea>
+    <div class="np-actions">
+        <button id="npDelete">Delete</button>
+        <button id="npCancel">Cancel</button>
+        <button class="np-save" id="npSave">Save</button>
+    </div>
+</div>
+
+<script>
+    const LET = 'ABCDEFG'.split('');
+    const TEST = {
+        part: 2,
+        answers: { 14: `E`, 15: `G`, 16: `C`, 17: `D`, 18: `B`, 19: `A`, 20: `B`, 21: `D`,
+            22: [`prosperity`], 23: [`whistles`], 24: [`bodies`], 25: [`ancestors`], 26: [`jewellery`, `jewelry`] },
+        blocks: [
+            {
+                type: 'grid', title: `Questions 14–19`, options: LET,
+                instr: `<p>Reading Passage 2 has seven paragraphs, <b>A–G</b>.</p><p>Which paragraph contains the following information?</p><p>Write the correct letter, <b>A–G</b>, in boxes 14–19 on your answer sheet.</p>`,
+                items: [
+                    { n: 14, text: `a mention of the uncertainty regarding the purpose of certain objects` },
+                    { n: 15, text: `the likelihood that a climatic factor increased the problems Mapungubwe faced` },
+                    { n: 16, text: `a mention of the location where members of the king's family are thought to have lived` },
+                    { n: 17, text: `a reference to people who brought goods by ship` },
+                    { n: 18, text: `an estimate of the size to which the Mapungubwe community grew` },
+                    { n: 19, text: `a mention of agricultural produce being exchanged for other items` }
+                ]
+            },
+            {
+                type: 'multi', title: `Questions 20 and 21`, nums: [20, 21], correct: ['B', 'D'],
+                instr: `<p>Choose <b>TWO</b> letters, <b>A–E</b>.</p><p>Write the correct letters in boxes 20 and 21 on your answer sheet.</p>`,
+                question: `The archaeological record reveals information about gold and the kingdom of Mapungubwe. Which <strong>TWO</strong> pieces of information are mentioned by the writer?`,
+                options: [
+                    { v: 'A', label: `Not everyone in Mapungubwe used gold as a form of payment.` },
+                    { v: 'B', label: `Items of gold were placed close to where Mapungubwe kings were buried.` },
+                    { v: 'C', label: `The most valuable item discovered in Mapungubwe was a sceptre made of gold.` },
+                    { v: 'D', label: `The way gold was decorated in Mapungubwe was also practised in another kingdom.` },
+                    { v: 'E', label: `Working with gold was a respected occupation in the Mapungubwe community.` }
+                ]
+            },
+            {
+                type: 'notes', title: `Questions 22–26`, gaps: [22, 23, 24, 25, 26],
+                instr: `<p>Complete the summary below.</p><p>Choose <b>ONE WORD ONLY</b> from the passage for each answer.</p><p>Write your answers in boxes 22–26 on your answer sheet.</p>`,
+                html: `<h3>Archaeological discoveries</h3>
+<p>The Mapungubwe community's <b>22</b>&nbsp;{{22}} is indicated by the amount of professionally made pottery discovered at the site. Many of these objects, such as beakers and bowls, are highly decorated and have been marked with stamps. Other finds include round ceramic objects, <b>23</b>&nbsp;{{23}} and figures of various animals, as well as models of people with stretched <b>24</b>&nbsp;{{24}}. It is possible that these had a role in ceremonies to honour <b>25</b>&nbsp;{{25}}. In addition, pieces of <b>26</b>&nbsp;{{26}} made from a local metal have been found at the site.</p>`
+            }
+        ],
+        exp: {
+            14: { kw: `uncertainty regarding the purpose of certain objects`, loc: `Đoạn E`, quote: `The figures may have been used in ceremonies as offerings to ancestors, but <b>their precise function is not known</b>.`, vi: `"Precise function is not known" = "uncertainty regarding the purpose" → <b>E</b>.`, tip: `` },
+            15: { kw: `climatic factor increased the problems`, loc: `Đoạn G`, quote: `…overpopulation placed too much stress on local resources, a situation that <b>may have been brought to a crisis point by a series of droughts</b>.`, vi: `Hạn hán ("droughts") là yếu tố khí hậu làm vấn đề trở nên trầm trọng → <b>G</b>.`, tip: `` },
+            16: { kw: `where members of the king's family lived`, loc: `Đoạn C`, quote: `There were some grander residences dotted around the outskirts of Babandyanalo, and these <b>probably belonged to male relatives of the king</b>.`, vi: `"Male relatives of the king" = "members of the king's family"; "probably" = "are thought to" → <b>C</b>.`, tip: `` },
+            17: { kw: `people who brought goods by ship`, loc: `Đoạn D`, quote: `…other states on the coast who, in turn, traded with <b>merchants travelling from India by sea</b>.`, vi: `"Merchants travelling… by sea" = "people who brought goods by ship" → <b>D</b>.`, tip: `` },
+            18: { kw: `estimate of the size the community grew`, loc: `Đoạn B, câu 1`, quote: `The total population of Mapungubwe <b>at its peak</b> in the mid-13th century was <b>around 5,000 people</b>.`, vi: `"Around 5,000" là con số ước tính quy mô dân số lúc đỉnh cao → <b>B</b>.`, tip: `` },
+            19: { kw: `agricultural produce exchanged`, loc: `Đoạn A`, quote: `…cattle herding and other types of farming brought plenty of food and <b>a surplus that could be traded for needed goods</b>.`, vi: `Nông sản dư thừa được đem trao đổi lấy hàng hóa cần thiết → <b>A</b>.`, tip: `` },
+            20: { kw: `gold`, loc: `Đoạn F`, quote: `B: <b>These objects were all found at the royal burial site</b>…<br>D: A type of decoration, <b>found nowhere else except Great Zimbabwe</b>, involved the crafting of gold…`, vi: `<b>B đúng:</b> các đồ vật bằng vàng được tìm thấy ở khu mộ hoàng gia.<br><b>D đúng:</b> cách trang trí vàng này cũng có ở vương quốc Great Zimbabwe.`, tip: `Mỗi đáp án đúng được 1 điểm, thứ tự không quan trọng.`,
+                opts: { A: `Sai: bài chỉ nói vàng có giá trị tự thân, khác với giá trị như tiền tệ, không nói ai dùng hay không dùng vàng để thanh toán.`, B: `Đúng.`, C: `Sai: đồ vật đó chỉ "may have been a sceptre", và bài không nói đó là món giá trị nhất.`, D: `Đúng.`, E: `Sai: không được nhắc đến.` } },
+            22: { kw: `indicated by professionally made pottery`, loc: `Đoạn E, câu 1`, quote: `…pottery was produced on a scale large enough to suggest the presence of professional potters, and is another indicator of the <b>prosperity</b> of Mapungubwe society.`, vi: `→ <b>prosperity</b> (sự thịnh vượng).`, tip: `` },
+            23: { kw: `round ceramic objects, …`, loc: `Đoạn E`, quote: `There are also ceramic discs, and <b>whistles</b>.`, vi: `"Ceramic discs" = "round ceramic objects" → <b>whistles</b> (còi).`, tip: `` },
+            24: { kw: `models of people with stretched`, loc: `Đoạn E`, quote: `…small figures of highly stylised humans with <b>elongated bodies</b> and short limbs…`, vi: `"Elongated" = "stretched" → <b>bodies</b>.`, tip: `` },
+            25: { kw: `ceremonies to honour`, loc: `Đoạn E`, quote: `The figures may have been used in ceremonies as offerings to <b>ancestors</b>…`, vi: `→ <b>ancestors</b> (tổ tiên).`, tip: `` },
+            26: { kw: `pieces of … made from a local metal`, loc: `Đoạn E, câu cuối`, quote: `Other discoveries include small <b>jewellery</b> items made from locally sourced copper.`, vi: `"Locally sourced copper" = "a local metal" → <b>jewellery</b> (viết "jewelry" cũng được).`, tip: `` }
+        }
+    };
+
+// ==MORE==
+    const MORE = {
+        14: { vi: `<b>Dịch:</b> "Những bức tượng nhỏ này có thể đã được dùng trong các nghi lễ như lễ vật dâng tổ tiên, nhưng chức năng chính xác của chúng thì chưa được biết."<br><b>Phân tích:</b> "Uncertainty regarding the purpose" = "may have been… but their precise function is not known"; "certain objects" = "the figures" → <b>E</b>.`, tip: `Đoạn F cũng có "may have been a sceptre" (có thể là quyền trượng), nhưng không có câu nào khẳng định mục đích chưa rõ như đoạn E.` },
+        15: { vi: `<b>Dịch:</b> "Vương quốc Mapungubwe đã suy tàn vào cuối thế kỷ 13, có lẽ vì dân số quá đông gây áp lực lên tài nguyên địa phương, tình trạng có thể đã bị một loạt đợt hạn hán đẩy tới mức khủng hoảng."<br><b>Phân tích:</b> "A climatic factor" = "droughts" (hạn hán); "increased the problems" = "brought to a crisis point"; "the likelihood" = "may have been" → <b>G</b>.`, tip: `` },
+        16: { vi: `<b>Dịch:</b> "Có một số dinh thự lớn hơn rải rác ở ngoại vi Babandyanalo, và những nơi này có lẽ thuộc về các người thân nam giới của nhà vua."<br><b>Phân tích:</b> "Members of the king's family" = "male relatives of the king"; "are thought to have lived" = "probably belonged to"; "the location" = "around the outskirts of Babandyanalo" → <b>C</b>.`, tip: `Đoạn B nói nơi ở của nhà vua và các cố vấn ("advisers"), không phải gia đình nhà vua.` },
+        17: { vi: `<b>Dịch:</b> "Sự hiện diện của hạt thủy tinh, gần như chắc chắn từ Ấn Độ, cho thấy có giao thương với các nhà nước ven biển, những nơi đến lượt mình lại buôn bán với các thương nhân đi biển từ Ấn Độ."<br><b>Phân tích:</b> "People who brought goods by ship" = "merchants travelling from India by sea" → <b>D</b>.`, tip: `` },
+        18: { vi: `<b>Dịch:</b> "Tổng dân số Mapungubwe lúc đỉnh cao vào giữa thế kỷ 13 là khoảng 5.000 người."<br><b>Phân tích:</b> "An estimate" = "around"; "the size to which the community grew" = "total population… at its peak" → <b>B</b>.`, tip: `Đoạn B cũng có số liệu về kích thước ngọn đồi (30m, 100m) và khu Babandyanalo (5 hecta), nhưng đó là diện tích, không phải quy mô cộng đồng.` },
+        19: { vi: `<b>Dịch:</b> "Cũng như các vương quốc khác ở miền nam châu Phi, chăn nuôi gia súc và các hình thức nông nghiệp khác mang lại nhiều lương thực và một phần thặng dư có thể đem đổi lấy hàng hóa cần thiết."<br><b>Phân tích:</b> "Agricultural produce" = "food and a surplus" từ "farming"; "exchanged for other items" = "traded for needed goods" → <b>A</b>.`, tip: `Đoạn D nói giao thương bằng da thú, ngà voi và vàng, không phải nông sản.` },
+        20: { vi: `<b>Phân tích:</b><br>• <b>B đúng:</b> "These objects were all found at the royal burial site" (các đồ vàng đều được tìm thấy ở khu mộ hoàng gia) = "placed close to where Mapungubwe kings were buried". Đoạn C cũng cho biết các vua được chôn trên đỉnh đồi.<br>• <b>D đúng:</b> "A type of decoration, found nowhere else except Great Zimbabwe" (kiểu trang trí không có ở đâu khác ngoài Great Zimbabwe) = cách trang trí vàng cũng được thực hiện ở một vương quốc khác.` },
+        22: { vi: `<b>Dịch:</b> "Các phát hiện khảo cổ cho thấy đồ gốm được sản xuất với quy mô đủ lớn để cho thấy có thợ gốm chuyên nghiệp, và đây là một dấu hiệu khác về sự thịnh vượng của xã hội Mapungubwe."<br><b>Phân tích:</b> Sau sở hữu cách "community's" cần một danh từ. "Indicator of the ___" = "is indicated by" → <b>prosperity</b>.`, tip: `` },
+        23: { vi: `<b>Dịch:</b> "Ngoài ra còn có các đĩa gốm và còi."<br><b>Phân tích:</b> Câu tóm tắt liệt kê: "round ceramic objects (= ceramic discs), ___ and figures of various animals". Từ còn lại trong danh sách là <b>whistles</b> (còi).`, tip: `` },
+        24: { vi: `<b>Dịch:</b> "…những tượng người nhỏ được cách điệu mạnh với thân dài và chân tay ngắn."<br><b>Phân tích:</b> "Models of people" = "small figures of… humans"; "stretched" = "elongated" → <b>bodies</b>.`, tip: `Không chọn "limbs": bài nói chân tay ngắn ("short limbs"), không phải bị kéo dài.` },
+        25: { vi: `<b>Dịch:</b> "Những bức tượng có thể đã được dùng trong các nghi lễ như lễ vật dâng tổ tiên."<br><b>Phân tích:</b> "Ceremonies to honour ___" = "offerings to ___" → <b>ancestors</b>.`, tip: `` },
+        26: { vi: `<b>Dịch:</b> "Các phát hiện khác gồm những món trang sức nhỏ làm từ đồng khai thác tại chỗ."<br><b>Phân tích:</b> "A local metal" = "locally sourced copper"; "pieces of ___" = "small ___ items" → <b>jewellery</b> (Anh-Anh) hoặc <b>jewelry</b> (Anh-Mỹ).`, tip: `Không điền "gold": vàng được nhắc ở đoạn F và bài không nói vàng là kim loại khai thác tại chỗ.` }
+    };
+
+    for (const k in MORE) { if (MORE[k].vi && /^<b>(Dịch|Phân tích)/.test(MORE[k].vi)) MORE[k].vi = "<br>" + MORE[k].vi; Object.assign(TEST.exp[k], MORE[k]); }
+
+    // ================== ENGINE ==================
+    const NUMS = [];
+    const blockOf = {};
+    TEST.blocks.forEach(b => {
+        const ns = (b.type === 'notes' || b.type === 'dragnotes') ? b.gaps : b.type === 'multi' ? b.nums : b.items.map(i => i.n);
+        ns.forEach(n => { NUMS.push(n); blockOf[n] = b; });
+    });
+    NUMS.sort((a, b) => a - b);
+    const TOTAL = NUMS.length;
+
+    const emptyUser = () => { const u = {}; NUMS.forEach(n => u[n] = ""); return u; };
+    let user = emptyUser();
+    let submitted = false;
+    const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    const isGap = n => blockOf[n].type === 'notes';
+    const norm = s => s.trim().toLowerCase().replace(/\s+/g, ' ');
+
+    function isCorrect(n) {
+        const v = user[n];
+        if (!v) return false;
+        if (blockOf[n].type === 'multi') return blockOf[n].correct.includes(v);
+        const a = TEST.answers[n];
+        return Array.isArray(a) ? a.map(norm).includes(norm(v)) : v === a;
+    }
+    function label(n, v) {
+        const b = blockOf[n];
+        if (!v) return '(bỏ trống)';
+        return b.labels && b.labels[v] ? `${esc(v)} (${b.labels[v]})` : esc(v);
+    }
+    const correctVal = n => Array.isArray(TEST.answers[n]) ? TEST.answers[n][0] : TEST.answers[n];
+
+    function gap(n) {
+        return `<input type="text" class="gap" id="inp-${n}" placeholder="" autocomplete="off" spellcheck="false" value="${esc(user[n])}" ${submitted ? 'disabled' : ''}>`;
+    }
+
+    function expHtml(n) {
+        const e = TEST.exp[n], ok = isCorrect(n);
+        let h = `<div class="verdict">${ok ? '✓ Đúng' : '✗ Sai'} | Câu ${n}: Bạn trả lời: <u>${label(n, user[n])}</u> | Đáp án: <u>${label(n, correctVal(n))}</u></div>`;
+        if (e.kw) h += `<p><b>🔑 Từ khóa:</b> ${e.kw}</p>`;
+        h += `<p><b>📍 Vị trí:</b> ${e.loc}</p><div class="quote">${e.quote}</div><p><b>📖 Giải thích:</b> ${e.vi}</p>`;
+        if (e.opts) h += `<p><b>Phân tích từng phương án:</b></p><ul class="opt-list">${Object.entries(e.opts).map(([L, w]) => `<li>${L === correctVal(n) ? '✅' : '❌'} <b>${L}</b>: ${w}</li>`).join('')}</ul>`;
+        if (e.tip) h += `<div class="tip">💡 <b>Mẹo:</b> ${e.tip}</div>`;
+        return h;
+    }
+
+    function multiExp(b, sel, cnt) {
+        const e = TEST.exp[b.nums[0]];
+        let h = `<div class="verdict">${cnt === b.correct.length ? '✓ Đúng' : cnt ? '◐ Đúng một phần' : '✗ Sai'} | Câu ${b.nums[0]}–${b.nums[b.nums.length - 1]}: Bạn chọn: <u>${sel.length ? sel.slice().sort().join(', ') : '(bỏ trống)'}</u> | Đáp án: <u>${b.correct.join(', ')}</u> (đúng ${cnt}/${b.correct.length})</div>`;
+        if (e.kw) h += `<p><b>🔑 Từ khóa:</b> ${e.kw}</p>`;
+        if (e.loc) h += `<p><b>📍 Vị trí:</b> ${e.loc}</p>`;
+        if (e.quote) h += `<div class="quote">${e.quote}</div>`;
+        if (e.vi) h += `<p><b>📖 Giải thích:</b> ${e.vi}</p>`;
+        if (e.opts) h += `<p><b>Phân tích từng phương án:</b></p><ul class="opt-list">${Object.entries(e.opts).map(([L, w]) => `<li>${b.correct.includes(L) ? '✅' : '❌'} <b>${L}</b>: ${w}</li>`).join('')}</ul>`;
+        if (e.tip) h += `<div class="tip">💡 <b>Mẹo:</b> ${e.tip}</div>`;
+        return h;
+    }
+
+    let dnPick = null;
+    function rerenderKeep() {
+        const qp = document.getElementById('quizPanel'), y = qp.scrollTop;
+        renderQuiz(); qp.scrollTop = y;
+    }
+
+    function renderBlock(b) {
+        const dis = submitted ? 'disabled' : '';
+        let h = `<div class="q-block"><h2>${b.title}</h2><div class="q-instr">${b.instr}</div>`;
+        if (b.type === 'radio') {
+            if (b.prompt) h += `<div class="mc-question">${b.prompt}</div>`;
+            for (const it of b.items) {
+                const opts = it.options || b.options;
+                h += `<div class="tf-item" id="q-${it.n}">
+                    <div class="tf-stmt"><b>${it.n}</b>${it.text}</div>
+                    <div class="tf-options">
+                        ${opts.map(o => `<label data-val="${o.v}"><input type="radio" name="q${it.n}" value="${o.v}" ${user[it.n] === o.v ? 'checked' : ''} ${dis}> ${o.label}</label>`).join('')}
+                    </div>
+                    <div class="exp" id="exp-${it.n}"></div>
+                </div>`;
+            }
+        } else if (b.type === 'notes') {
+            h += `<div class="notes-box">${b.html.replace(/\{\{(\d+)\}\}/g, (m, n) => `<span id="q-${n}">${gap(+n)}</span>`)}</div>`;
+            h += `<div class="notes-exp-title">Giải thích chi tiết câu ${b.gaps[0]}–${b.gaps[b.gaps.length - 1]}</div>`;
+            h += b.gaps.map(n => `<div class="exp" id="exp-${n}"></div>`).join('');
+        } else if (b.type === 'multi') {
+            const chosen = b.nums.map(k => user[k]).filter(Boolean);
+            h += `<div class="tf-item" id="q-${b.nums[0]}"><span id="q-${b.nums[1]}"></span>
+                <div class="tf-stmt">${b.question}</div>
+                <div class="tf-options multi-opts">
+                    ${b.options.map(o => `<label data-val="${o.v}"><input type="checkbox" name="m${b.nums[0]}" value="${o.v}" ${chosen.includes(o.v) ? 'checked' : ''} ${dis}><b>${o.v}</b><span>${o.label}</span></label>`).join('')}
+                </div>
+                <div class="exp" id="exp-${b.nums[0]}"></div>
+            </div>`;
+        } else if (b.type === 'dragnotes') {
+            const used = b.gaps.map(k => user[k]).filter(Boolean);
+            const lab = v => b.options.find(o => o.v === v).label;
+            h += `<div class="notes-box">${b.html.replace(/\{\{(\d+)\}\}/g, (m, n) => {
+                const v = user[+n];
+                return `<span class="dz ${v ? 'filled' : ''}" id="q-${n}" data-n="${n}" title="${v ? 'Bấm để xóa' : ''}">${v ? `<b>${v}</b>&nbsp;${lab(v)}` : `<b>${n}</b>`}</span>`;
+            })}</div>`;
+            h += `<div class="list-box dn-list">${b.options.map(o => `<span class="dn-chip ${used.includes(o.v) ? 'used' : ''}" draggable="${!submitted}" data-v="${o.v}"><b>${o.v}</b>&nbsp;${o.label}</span>`).join('')}</div>`;
+            h += `<div class="notes-exp-title">Giải thích chi tiết câu ${b.gaps[0]}–${b.gaps[b.gaps.length - 1]}</div>`;
+            h += b.gaps.map(n => `<div class="exp" id="exp-${n}"></div>`).join('');
+        } else if (b.type === 'grid') {
+            h += `<table class="grid-tbl"><thead><tr><th></th>${b.options.map(o => `<th>${o}</th>`).join('')}</tr></thead><tbody>`;
+            for (const it of b.items) {
+                h += `<tr id="q-${it.n}"><td class="grid-q"><b>${it.n}</b> ${it.text}</td>${b.options.map(o => `<td><label data-val="${o}" title="${o}"><input type="radio" name="q${it.n}" value="${o}" aria-label="${it.n} ${o}" ${user[it.n] === o ? 'checked' : ''} ${dis}></label></td>`).join('')}</tr>`;
+            }
+            h += `</tbody></table><div class="notes-exp-title">Giải thích chi tiết câu ${b.items[0].n}–${b.items[b.items.length - 1].n}</div>`;
+            h += b.items.map(it => `<div class="exp" id="exp-${it.n}"></div>`).join('');
+        } else if (b.type === 'select') {
+            if (b.listHtml) h += `<div class="list-box">${b.listHtml}</div>`;
+            for (const it of b.items) {
+                h += `<div class="sel-item" id="q-${it.n}">
+                    <div class="sel-row"><b>${it.n}</b><span>${it.text}</span>
+                        <select id="sel-${it.n}" aria-label="Question ${it.n}" ${dis}>
+                            <option value=""></option>
+                            ${b.options.map(o => `<option value="${o}" ${user[it.n] === o ? 'selected' : ''}>${o}</option>`).join('')}
+                        </select>
+                    </div>
+                    <div class="exp" id="exp-${it.n}"></div>
+                </div>`;
+            }
+        }
+        return h + `</div>`;
+    }
+
+    function renderQuiz() {
+        document.getElementById('quiz-container').innerHTML =
+            TEST.blocks.map(renderBlock).join('') +
+            `<button class="btn-submit" id="submitQuizBtn" style="width:100%;padding:12px" ${submitted ? 'disabled' : ''}>Nộp bài và xem giải thích</button>`;
+
+        NUMS.forEach(n => {
+            const b = blockOf[n];
+            if (b.type === 'notes') {
+                document.getElementById(`inp-${n}`).addEventListener('input', e => { user[n] = e.target.value.trim(); updateNav(); });
+            } else if (b.type === 'dragnotes') {
+                if (n !== b.gaps[0] || submitted) return;
+                const put = (k, v) => { b.gaps.forEach(g => { if (user[g] === v) user[g] = ""; }); user[k] = v; dnPick = null; rerenderKeep(); };
+                const blk = document.getElementById(`q-${b.gaps[0]}`).closest('.q-block');
+                blk.querySelectorAll('.dn-chip').forEach(c => {
+                    c.addEventListener('dragstart', ev => { ev.dataTransfer.setData('text/plain', c.dataset.v); c.classList.add('dragging'); });
+                    c.addEventListener('dragend', () => c.classList.remove('dragging'));
+                    c.addEventListener('click', () => { dnPick = dnPick === c.dataset.v ? null : c.dataset.v; blk.querySelectorAll('.dn-chip').forEach(x => x.classList.toggle('picked', x.dataset.v === dnPick)); });
+                });
+                b.gaps.forEach(k => {
+                    const z = document.getElementById(`q-${k}`);
+                    z.addEventListener('dragover', ev => { ev.preventDefault(); z.classList.add('over'); });
+                    z.addEventListener('dragleave', () => z.classList.remove('over'));
+                    z.addEventListener('drop', ev => { ev.preventDefault(); const v = ev.dataTransfer.getData('text/plain'); if (v) put(k, v); });
+                    z.addEventListener('click', () => { if (dnPick) put(k, dnPick); else if (user[k]) { user[k] = ""; rerenderKeep(); } });
+                });
+            } else if (b.type === 'multi') {
+                if (n !== b.nums[0]) return;
+                const boxes = [...document.querySelectorAll(`input[name="m${n}"]`)];
+                boxes.forEach(cb => cb.addEventListener('change', () => {
+                    let sel = boxes.filter(c => c.checked).map(c => c.value);
+                    if (sel.length > b.nums.length) { cb.checked = false; sel = sel.filter(v => v !== cb.value); }
+                    b.nums.forEach((k, i) => user[k] = sel[i] || "");
+                    updateNav();
+                }));
+            } else if (b.type === 'select') {
+                document.getElementById(`sel-${n}`).addEventListener('change', e => { user[n] = e.target.value; updateNav(); });
+            } else {
+                document.querySelectorAll(`input[name="q${n}"]`).forEach(r => r.addEventListener('change', e => {
+                    if (e.target.checked) user[n] = e.target.value;
+                    updateNav();
+                }));
+            }
+        });
+        document.getElementById('submitQuizBtn').addEventListener('click', evaluateQuiz);
+        updateNav();
+    }
+
+    function buildNav() {
+        const nav = document.getElementById('navPart');
+        nav.innerHTML = `<span>Part ${TEST.part}</span>` + NUMS.map(n => `<button class="nav-num" id="nav-${n}" data-q="${n}">${n}</button>`).join('');
+        nav.querySelectorAll('.nav-num').forEach(btn => btn.addEventListener('click', () => {
+            const n = +btn.dataset.q;
+            const el = document.getElementById(`q-${n}`);
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            const inp = document.getElementById(`inp-${n}`) || document.getElementById(`sel-${n}`);
+            if (inp && !submitted) setTimeout(() => inp.focus({ preventScroll: true }), 300);
+        }));
+    }
+
+    function updateNav() {
+        NUMS.forEach(n => {
+            const b = document.getElementById(`nav-${n}`);
+            b.className = 'nav-num';
+            if (submitted) b.classList.add(isCorrect(n) ? 'correct' : 'wrong');
+            else if (user[n]) b.classList.add('answered');
+        });
+    }
+
+    function evaluateQuiz() {
+        if (submitted) return;
+        const blanks = NUMS.filter(n => !user[n]).length;
+        if (blanks > 0 && !confirm(`Bạn còn ${blanks} câu chưa trả lời. Vẫn nộp bài?`)) return;
+
+        submitted = true;
+        let score = 0;
+        TEST.blocks.filter(b => b.type === 'multi').forEach(b => {
+            const sel = b.nums.map(k => user[k]).filter(Boolean);
+            const hits = sel.filter(v => b.correct.includes(v)), miss = sel.filter(v => !b.correct.includes(v));
+            const ordered = [...hits, ...miss];
+            b.nums.forEach((k, i) => user[k] = ordered[i] || "");
+        });
+        NUMS.forEach(n => {
+            const ok = isCorrect(n);
+            if (ok) score++;
+            const mb = blockOf[n];
+            if (mb.type === 'multi') {
+                if (n !== mb.nums[0]) return;
+                const sel = mb.nums.map(k => user[k]).filter(Boolean);
+                const cnt = sel.filter(v => mb.correct.includes(v)).length;
+                const box = document.getElementById(`exp-${n}`);
+                box.innerHTML = multiExp(mb, sel, cnt);
+                box.className = `exp show ${cnt === mb.correct.length ? 'ok' : 'bad'}`;
+                document.querySelectorAll(`#q-${n} label`).forEach(l => {
+                    if (mb.correct.includes(l.dataset.val)) l.classList.add('is-correct');
+                    else if (sel.includes(l.dataset.val)) l.classList.add('is-wrong');
+                });
+                return;
+            }
+            const box = document.getElementById(`exp-${n}`);
+            box.innerHTML = expHtml(n);
+            box.className = `exp show ${ok ? 'ok' : 'bad'}`;
+            const t = blockOf[n].type;
+            if (t === 'notes') document.getElementById(`inp-${n}`).classList.add(ok ? 'correct' : 'wrong');
+            else if (t === 'dragnotes') document.getElementById(`q-${n}`).classList.add(ok ? 'correct' : 'wrong');
+            else if (t === 'select') document.getElementById(`sel-${n}`).classList.add(ok ? 'correct' : 'wrong');
+            else document.querySelectorAll(`#q-${n} label`).forEach(l => {
+                if (l.dataset.val === correctVal(n)) l.classList.add('is-correct');
+                else if (l.dataset.val === user[n]) l.classList.add('is-wrong');
+            });
+        });
+        document.querySelectorAll('.notes-exp-title').forEach(x => x.classList.add('show'));
+        document.querySelectorAll('.quiz-panel input, .quiz-panel select').forEach(el => el.disabled = true);
+        document.getElementById('submitQuizBtn').disabled = true;
+        document.getElementById('navSubmitBtn').disabled = true;
+        document.getElementById('scoreDisplay').innerText = `${score} / ${TOTAL}`;
+
+        const summary = document.getElementById('summary');
+        summary.innerHTML = `<b>Kết quả: ${score}/${TOTAL} câu đúng.</b>`;
+        summary.classList.add('show');
+        document.getElementById('quizPanel').scrollTo({ top: 0, behavior: 'smooth' });
+        updateNav();
+    }
+
+    function resetAll() {
+        clearAllHighlights();
+        submitted = false;
+        user = emptyUser();
+        document.getElementById('scoreDisplay').innerText = `0 / ${TOTAL}`;
+        document.getElementById('summary').classList.remove('show');
+        document.getElementById('navSubmitBtn').disabled = false;
+        renderQuiz();
+        document.getElementById('quizPanel').scrollTo({ top: 0 });
+    }
+
+    // ---------- HIGHLIGHT & NOTES (giống IELTS trên máy tính) ----------
+    const hl = { notes: {}, seq: 0 };
+    const hlMenu = document.getElementById('hlMenu');
+    const notePop = document.getElementById('notePop');
+    let pendingRange = null, activeId = null, noteId = null;
+
+    function hlRoot(node) {
+        const el = node && (node.nodeType === 1 ? node : node.parentElement);
+        if (!el || el.closest('input, textarea, button, .hl-menu, .note-pop, .navbar, .topbar')) return null;
+        return el.closest('.reading-panel, .quiz-panel');
+    }
+
+    function wrapRange(range, id) {
+        let root = range.commonAncestorContainer;
+        if (root.nodeType !== 1) root = root.parentNode;
+        const nodes = [];
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+            acceptNode: n => (range.intersectsNode(n) && n.nodeValue.trim() &&
+                !n.parentElement.closest('input, textarea, button, script, style'))
+                ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT
+        });
+        while (walker.nextNode()) nodes.push(walker.currentNode);
+        if (root.nodeType === 3 && range.intersectsNode(root)) nodes.push(root);
+        let made = 0;
+        nodes.forEach(n => {
+            const start = n === range.startContainer ? range.startOffset : 0;
+            const end = n === range.endContainer ? range.endOffset : n.length;
+            if (start >= end) return;
+            if (end < n.length) n.splitText(end);
+            const target = start > 0 ? n.splitText(start) : n;
+            if (!target.nodeValue.trim()) return;
+            const m = document.createElement('mark');
+            m.className = 'hl';
+            m.dataset.id = id;
+            target.parentNode.insertBefore(m, target);
+            m.appendChild(target);
+            made++;
+        });
+        return made;
+    }
+
+    const marksOf = id => document.querySelectorAll(`mark.hl[data-id="${id}"]`);
+
+    function unwrap(id) {
+        marksOf(id).forEach(m => {
+            const p = m.parentNode;
+            while (m.firstChild) p.insertBefore(m.firstChild, m);
+            p.removeChild(m);
+            p.normalize();
+        });
+        delete hl.notes[id];
+    }
+
+    function clearAllHighlights() {
+        [...new Set([...document.querySelectorAll('mark.hl')].map(m => m.dataset.id))].forEach(unwrap);
+        hl.notes = {};
+    }
+
+    function refreshNote(id) {
+        const marks = marksOf(id);
+        const txt = hl.notes[id];
+        marks.forEach((m, k) => {
+            m.classList.toggle('has-note', !!txt);
+            m.classList.toggle('note-end', !!txt && k === marks.length - 1);
+            if (txt) m.title = txt; else m.removeAttribute('title');
+        });
+    }
+
+    function place(el, x, y) {
+        el.style.display = 'block';
+        const w = el.offsetWidth, h = el.offsetHeight;
+        el.style.left = Math.max(6, Math.min(x - w / 2, innerWidth - w - 6)) + 'px';
+        el.style.top = Math.max(6, Math.min(y + h > innerHeight - 6 ? y - h - 30 : y, innerHeight - h - 6)) + 'px';
+    }
+
+    function showMenu(x, y, mode) {
+        hlMenu.innerHTML = mode === 'new'
+            ? `<button data-a="hl">Highlight</button><button data-a="note">Notes</button>`
+            : `<button data-a="note">${hl.notes[activeId] ? 'Edit note' : 'Notes'}</button><button data-a="clear">Clear</button><button data-a="clearall">Clear all</button>`;
+        place(hlMenu, x, y);
+    }
+    const hideMenu = () => { hlMenu.style.display = 'none'; };
+    const hideNote = () => { notePop.style.display = 'none'; noteId = null; };
+
+    function openNote(id) {
+        noteId = id;
+        const marks = marksOf(id);
+        if (!marks.length) return;
+        const quote = [...marks].map(m => m.textContent).join(' ');
+        document.getElementById('npQuote').textContent = '"' + (quote.length > 90 ? quote.slice(0, 90) + '…' : quote) + '"';
+        document.getElementById('npText').value = hl.notes[id] || '';
+        const r = marks[marks.length - 1].getBoundingClientRect();
+        place(notePop, r.left + r.width / 2, r.bottom + 8);
+        document.getElementById('npText').focus();
+    }
+
+    function handlePointer(e) {
+        if (e.target.closest && e.target.closest('.hl-menu, .note-pop')) return false;
+        const sel = getSelection();
+        if (sel.rangeCount && !sel.isCollapsed) {
+            const range = sel.getRangeAt(0);
+            const r1 = hlRoot(range.startContainer), r2 = hlRoot(range.endContainer);
+            if (r1 && r1 === r2 && range.toString().trim()) {
+                pendingRange = range.cloneRange();
+                const rects = [...range.getClientRects()].filter(r => r.width > 0 && r.bottom > 0 && r.top < innerHeight);
+                const rect = rects.length ? rects[rects.length - 1] : range.getBoundingClientRect();
+                const x = e.clientX ?? rect.right, y = e.clientY != null ? Math.max(e.clientY, rect.bottom) : rect.bottom;
+                showMenu(x, Math.min(y, innerHeight - 10) + 8, 'new');
+                return true;
+            }
+        }
+        const mark = e.target.closest && e.target.closest('mark.hl');
+        if (mark) {
+            activeId = mark.dataset.id;
+            const x = e.clientX ?? mark.getBoundingClientRect().left;
+            const y = e.clientY ?? mark.getBoundingClientRect().bottom;
+            showMenu(x, y + 12, 'existing');
+            return true;
+        }
+        hideMenu();
+        return false;
+    }
+
+    document.addEventListener('mouseup', e => setTimeout(() => handlePointer(e), 0));
+    document.addEventListener('touchend', e => setTimeout(() => handlePointer({
+        target: e.target,
+        clientX: e.changedTouches[0]?.clientX,
+        clientY: e.changedTouches[0]?.clientY
+    }), 250));
+    document.addEventListener('contextmenu', e => {
+        const inMark = e.target.closest && e.target.closest('mark.hl');
+        const sel = getSelection();
+        if (inMark || (!sel.isCollapsed && hlRoot(sel.anchorNode))) e.preventDefault();
+    });
+    document.addEventListener('mousedown', e => {
+        if (!e.target.closest('.note-pop') && notePop.style.display === 'block') hideNote();
+    });
+
+    hlMenu.addEventListener('mousedown', e => e.preventDefault());
+    hlMenu.addEventListener('click', e => {
+        const a = e.target.dataset.a;
+        if (!a) return;
+        if (a === 'hl' || (a === 'note' && pendingRange && hlMenu.querySelector('[data-a="hl"]'))) {
+            const id = 'h' + (++hl.seq);
+            if (wrapRange(pendingRange, id)) {
+                getSelection().removeAllRanges();
+                if (a === 'note') { hideMenu(); openNote(id); return; }
+            }
+        } else if (a === 'note') {
+            hideMenu(); openNote(activeId); return;
+        } else if (a === 'clear') {
+            unwrap(activeId);
+        } else if (a === 'clearall') {
+            clearAllHighlights();
+        }
+        pendingRange = null;
+        hideMenu();
+    });
+
+    document.getElementById('npSave').addEventListener('click', () => {
+        const t = document.getElementById('npText').value.trim();
+        if (t) hl.notes[noteId] = t; else delete hl.notes[noteId];
+        refreshNote(noteId);
+        hideNote();
+    });
+    document.getElementById('npDelete').addEventListener('click', () => {
+        delete hl.notes[noteId];
+        refreshNote(noteId);
+        hideNote();
+    });
+    document.getElementById('npCancel').addEventListener('click', hideNote);
+    document.querySelectorAll('.reading-panel, .quiz-panel').forEach(p => p.addEventListener('scroll', () => { hideMenu(); hideNote(); }));
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') { hideMenu(); hideNote(); } });
+
+
+    document.getElementById('resetQuizBtn').addEventListener('click', resetAll);
+    document.getElementById('navSubmitBtn').addEventListener('click', evaluateQuiz);
+    buildNav();
+    renderQuiz();
+</script>
+</body>
+</html>
